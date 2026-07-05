@@ -8,6 +8,17 @@ image:
 
 replicaCount: 1
 
+# HPA for the backend (CPU-based, needs metrics-server — k3s/k3d ships one).
+# Off by default: a fixed replica count is deterministic for the demo, and the
+# spec's only scaling requirement (Shop availability standard/high → 2/3
+# replicas) is handled by the operator, not this chart. When enabled, the HPA
+# owns the replica count and replicaCount above is ignored.
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 3
+  targetCPUUtilizationPercentage: 80
+
 resources:
   requests:
     cpu: 50m
