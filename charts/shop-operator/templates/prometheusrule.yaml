@@ -44,7 +44,30 @@ spec:
           annotations:
             summary: {{`"High p95 latency on Shop {{ $labels.service }}"`}}
             description: {{`"p95 request latency is {{ $value }}s for {{ $labels.namespace }}/{{ $labels.service }}."`}}
+        - alert: ShopDown
+          # Fires when a shop's scrape target was up recently but is not up now:
+          # covers both failing scrapes (up == 0, e.g. crashing pods — Prometheus
+          # keeps scraping not-ready endpoint addresses) and target disappearance
+          # (scaled to 0 / deleted — `up` goes stale immediately, but
+          # max_over_time still sees it within the 5m window). Tenant namespaces
+          # are the only scrape targets matching tenant-.*, and the preserved
+          # namespace label routes the alert to that shop's Discord channel.
+          # Self-resolves 5m after the target is gone for good.
+          expr: |
+            max_over_time(up{namespace=~"tenant-.*"}[5m]) == 1
+            unless
+            up{namespace=~"tenant-.*"} == 1
+          for: 10s
+          labels:
+            severity: critical
+          annotations:
+            summary: {{`"Shop {{ $labels.service }} is down"`}}
+            description: {{`"{{ $labels.namespace }}/{{ $labels.service }} is not serving metrics scrapes (pods down or scaled to zero)."`}}
     - name: cluster.rules
+      # Cluster rules aggregate away (or never had) a namespace label, so each
+      # rule pins a static `namespace` matching clusterAlerts.namespace — that's
+      # what routes them (OnNamespace strategy) to the maintainers
+      # AlertmanagerConfig in cluster-alerts.yaml.
       rules:
         - alert: NodeHighMemory
           expr: |
@@ -52,6 +75,7 @@ spec:
           for: 10s
           labels:
             severity: warning
+            namespace: {{ .Values.clusterAlerts.namespace }}
           annotations:
             summary: {{`"Node {{ $labels.instance }} memory above 90%"`}}
             description: {{`"Node {{ $labels.instance }} memory usage is {{ $value | humanizePercentage }}."`}}
@@ -61,6 +85,7 @@ spec:
           for: 10s
           labels:
             severity: warning
+            namespace: {{ .Values.clusterAlerts.namespace }}
           annotations:
             summary: {{`"Node {{ $labels.instance }} CPU above 90%"`}}
             description: {{`"Node {{ $labels.instance }} CPU usage is {{ $value | humanizePercentage }}."`}}
