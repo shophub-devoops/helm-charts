@@ -45,18 +45,21 @@ spec:
             summary: {{`"High p95 latency on Shop {{ $labels.service }}"`}}
             description: {{`"p95 request latency is {{ $value }}s for {{ $labels.namespace }}/{{ $labels.service }}."`}}
         - alert: ShopDown
-          # Fires when a shop's scrape target was up recently but is not up now:
-          # covers both failing scrapes (up == 0, e.g. crashing pods — Prometheus
-          # keeps scraping not-ready endpoint addresses) and target disappearance
+          # Fires when a shop that recently had a live scrape target has NO live
+          # target now: covers failing scrapes (up == 0) and target disappearance
           # (scaled to 0 / deleted — `up` goes stale immediately, but
-          # max_over_time still sees it within the 5m window). Tenant namespaces
-          # are the only scrape targets matching tenant-.*, and the preserved
-          # namespace label routes the alert to that shop's Discord channel.
-          # Self-resolves 5m after the target is gone for good.
+          # max_over_time still sees it within the 5m window).
+          #
+          # Aggregated per (namespace, service), NOT per target: a rolling
+          # restart always keeps at least one pod up, so pod-level churn (env
+          # change, image bump) no longer fires — only "every pod of this shop
+          # is gone" does. One alert per shop instead of FIRING:N per pod, and
+          # the kept labels are exactly what the per-shop AlertmanagerConfig
+          # routes on. Self-resolves 5m after the last target disappears.
           expr: |
-            max_over_time(up{namespace=~"tenant-.*"}[5m]) == 1
+            max by (namespace, service) (max_over_time(up{namespace=~"tenant-.*"}[5m])) == 1
             unless
-            up{namespace=~"tenant-.*"} == 1
+            max by (namespace, service) (up{namespace=~"tenant-.*"}) == 1
           for: 10s
           labels:
             severity: critical
