@@ -2,7 +2,7 @@
 name: shophub
 description: ShopHub platform (backend + frontend). Emits a prometheus-operator ServiceMonitor and declares kube-prometheus-stack as an optional dependency (spec 3.3); the stack is normally installed cluster-wide via kube-state, so it is disabled here by default.
 type: application
-version: 0.2.3
+version: 0.2.4
 appVersion: "0.2.2"
 
 # kube-prometheus-stack is declared as an optional dependency (spec 3.3 "uses

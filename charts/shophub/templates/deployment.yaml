@@ -35,7 +35,7 @@ spec:
             - name: JWT_SECRET
               valueFrom:
                 secretKeyRef:
-                  name: {{ include "shophub.fullname" . }}-jwt
+                  name: {{ .Values.jwtExistingSecret | default (printf "%s-jwt" (include "shophub.fullname" .)) }}
                   key: jwt-secret
             {{- if .Values.discord.guildId }}
             - name: DISCORD_GUILD_ID
