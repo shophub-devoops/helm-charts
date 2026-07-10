@@ -49,9 +49,16 @@ ingress:
 database:
   storageSize: 1Gi
 
-# JWT signing secret. Leave empty to let the chart generate one and preserve it
-# across upgrades (via lookup); set explicitly for a stable secret across
-# reinstalls or to share across replicas in multi-cluster setups.
+# JWT signing secret — three sources, in precedence order:
+#  1. jwtExistingSecret: name of a pre-created Secret (key: jwt-secret) that the
+#     chart only references, never renders. REQUIRED under Argo CD: helm's
+#     `lookup` runs offline there (no cluster access) so the lookup-preserve
+#     fallback below regenerates — and ROTATES — the secret on every sync,
+#     logging out all users and breaking passwords encrypted with the old key.
+#  2. jwtSecret: explicit value (avoid — the secret would live in values/git).
+#  3. empty both: chart generates one and preserves it across plain
+#     `helm upgrade` runs via lookup (works only with the helm CLI).
+jwtExistingSecret: ""
 jwtSecret: ""
 
 # Platform-level Discord integration (one bot + one guild). When guildId is
