@@ -4,17 +4,13 @@ metadata:
   name: {{ include "shop-operator.fullname" . }}-manager
   labels:
     {{- include "shop-operator.labels" . | nindent 4 }}
-rules:
-  - apiGroups: [""]
+rules: # ova pravila spajamo sa serviceaccount.yaml akauntom u clusterrolebinding.yaml
+  - apiGroups: [""] # core grupa
     resources: ["configmaps", "secrets", "serviceaccounts", "services"]
-    verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
-  # The operator grants a per-tenant "mongodb-database" Role that the MongoDB
-  # community operator's pods require (get pods; patch/delete pods). Kubernetes
-  # RBAC escalation prevention only lets the operator grant verbs it holds
-  # itself, so it must hold these pod verbs here.
+    verbs: ["create", "delete", "get", "list", "patch", "update", "watch"] # pun set
   - apiGroups: [""]
     resources: ["pods"]
-    verbs: ["get", "patch", "delete"]
+    verbs: ["get", "patch", "delete"] # manje verbova
   - apiGroups: ["apps"]
     resources: ["deployments"]
     verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
@@ -24,7 +20,7 @@ rules:
   - apiGroups: ["rbac.authorization.k8s.io"]
     resources: ["roles", "rolebindings"]
     verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
-  # Our CRDs
+  # Nasi CRD-jevi
   - apiGroups: ["apps.shophub.local"]
     resources: ["shops"]
     verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
@@ -52,15 +48,14 @@ rules:
   - apiGroups: ["payments.shophub.local"]
     resources: ["wallets/finalizers"]
     verbs: ["update"]
-  # External database CRDs we manage child resources of
+  # spoljasnji resursi ciju decu manageujemo
   - apiGroups: ["postgresql.cnpg.io"]
     resources: ["clusters"]
     verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
   - apiGroups: ["mongodbcommunity.mongodb.com"]
     resources: ["mongodbcommunity"]
     verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]
-  # Prometheus operator types (kube-prometheus-stack) for per-Shop scrape config
-  # and per-Shop Discord alert routing
+  # Prometheus operator i per shop alers
   - apiGroups: ["monitoring.coreos.com"]
     resources: ["servicemonitors", "alertmanagerconfigs"]
     verbs: ["create", "delete", "get", "list", "patch", "update", "watch"]

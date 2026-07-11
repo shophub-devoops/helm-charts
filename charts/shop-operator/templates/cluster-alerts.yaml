@@ -1,17 +1,6 @@
 {{- /*
-Maintainers route for cluster-level alerts (NodeHighCPU/NodeHighMemory from
-prometheusrule.yaml, plus any stack alert carrying namespace=<clusterAlerts
-namespace>). Per-Shop alerts route to per-Shop channels via the AlertmanagerConfig
-the operator creates in each tenant namespace; cluster alerts have no tenant, so
-without this route they'd end in Alertmanager's default null receiver.
-
-Dogfoods our own DiscordChannel CRD: the operator provisions the channel +
-webhook on the guild and publishes the <channelName>-webhook Secret, which the
-AlertmanagerConfig below references (apiURL secret-ref — URL never in git).
-Both objects live in clusterAlerts.namespace because (a) the OnNamespace matcher
-strategy only routes alerts whose namespace label matches the AlertmanagerConfig's
-own namespace, and (b) Alertmanager resolves apiURL secret-refs in that same
-namespace.
+Sam sebi instalira diskord kanal za cluster alers i rutira klasterske alarme na taj webhook.
+Klasterski alarmi nemaju tenanta (prodavnicu) pa je onda samo ovako uradjeno.
 */ -}}
 {{- if .Values.clusterAlerts.enabled }}
 apiVersion: notify.shophub.local/v1
@@ -48,7 +37,6 @@ spec:
     - name: discord
       discordConfigs:
         - apiURL:
-            # Published by the DiscordChannel controller after channel setup.
             name: {{ .Values.clusterAlerts.channelName }}-webhook
             key: webhook-url
           sendResolved: true

@@ -5,11 +5,11 @@ metadata:
   labels:
     {{- include "shophub.labels" . | nindent 4 }}
 spec:
-  type: ClusterIP
+  type: ClusterIP # radi samo unutar klastera i nalazi podove po labelama (onim selektor labelama sto se ne menjaju)
   selector:
     {{- include "shophub.selectorLabels" . | nindent 4 }}
   ports:
     - name: http
-      port: {{ .Values.service.port }}
+      port: {{ .Values.service.port }}  # ovaj broj je definisan u deployment.yaml (8080)
       targetPort: http
       protocol: TCP

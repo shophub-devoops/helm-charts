@@ -1,58 +1,33 @@
-## Default values for shop-operator chart.
-
 image:
-  # The shop-operator container image. Build with `make docker-build` in the
-  # shop-operator repo, push to your registry, and set repository here.
   repository: docker.io/urospetraskovic/shop-operator-controller
-  # Defaults to .Chart.AppVersion when empty.
+  # ako je prazan koristimo app version
   tag: ""
   pullPolicy: IfNotPresent
 
-# Override the chart name. Empty values let templates derive sensible defaults.
 nameOverride: ""
 fullnameOverride: ""
 
-# Single replica is the supported configuration. Multi-replica needs
-# leader election (set leaderElection: true) to avoid duplicate reconciles.
+# posto je samo 1 replika nema potebe za election-om
 replicaCount: 1
 leaderElection: false
 
-# Image used for Shops that don't pin spec.image — the published unified Shop
-# image (Go backend that also serves the storefront SPA). Override to your
-# registry, e.g. docker.io/<you>/shop-backend:main.
+# ovo je slika koju oprator daje prodavnicama
 shopImage: docker.io/urospetraskovic/shop-backend:0.2.2
 
-# Storefront ingress. A Shop is exposed at <name>.<baseDomain>; urlPort is an
-# optional ":port" appended to Status.URL when ingress is on a non-standard host
-# port (e.g. ":8080" on k3d where traefik :80 maps to host :8080).
 ingress:
   baseDomain: localhost
   urlPort: ""
 
-# Per-tenant Grafana org provisioning (spec 4.1 optional). When url is set, the
-# operator creates a Grafana Organization per tenant namespace and imports that
-# tenant's Shop dashboard + datasources into it, so a ShopHub user sees only
-# their own dashboards. Leave url empty to disable (org sync becomes a no-op).
 grafana:
   url: ""
   adminUser: admin
-  # Provide EITHER adminPassword (chart creates a Secret) OR existingSecret.
   adminPassword: ""
   existingSecret: ""
   passwordKey: admin-password
-  # In-cluster datasource targets recreated inside each tenant org (their UIDs
-  # must match the dashboard.json references).
   prometheusUrl: http://kube-prometheus-stack-prometheus.monitoring:9090
   lokiUrl: http://loki:3100
 
-# Route cluster-level alerts (NodeHighCPU/NodeHighMemory) to a maintainers
-# Discord channel. Per-Shop alerts already route to per-Shop channels; cluster
-# alerts have no tenant, so without this they reach no receiver at all. When
-# enabled, the chart creates a DiscordChannel CR (our own CRD — the operator
-# provisions the channel + webhook) and an AlertmanagerConfig in `namespace`
-# (must be where the stack's Alertmanager runs and match the static namespace
-# label on cluster rules). guildId + botTokenSecret work exactly like the
-# shophub chart's discord values; the token itself is never in git.
+#alertovi su ovde iskljuceni ali ih kube state ukljuci za lokalni cluster preko value overrides
 clusterAlerts:
   enabled: false
   namespace: monitoring
@@ -61,7 +36,7 @@ clusterAlerts:
     guildId: ""
     botTokenSecret:
       name: ""
-      namespace: ""  # empty = same namespace as the DiscordChannel CR
+      namespace: ""  
 
 resources:
   requests:
@@ -73,18 +48,14 @@ resources:
 
 serviceAccount:
   create: true
-  # Empty = derive from chart fullname.
+  #prazno vadi ga iz imena chart-a
   name: ""
   annotations: {}
 
-# /metrics endpoint exposed by controller-runtime. Disable if you don't run
-# Prometheus / don't want the Service in the cluster.
 metricsService:
   enabled: true
   port: 8443
 
-# Health probe endpoints (controller-runtime serves /healthz and /readyz on
-# --health-probe-bind-address).
 probes:
   liveness:
     httpGet:

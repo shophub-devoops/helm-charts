@@ -5,10 +5,7 @@ type: application
 version: 0.2.4
 appVersion: "0.2.2"
 
-# kube-prometheus-stack is declared as an optional dependency (spec 3.3 "uses
-# prometheus-stack"). It is disabled by default because kube-state installs the
-# stack once cluster-wide; enable it (kube-prometheus-stack.enabled=true) only
-# for a self-contained install that bundles its own monitoring.
+# prometheus stack se instalira jednom preko kube stated, ako bi ga i ovde insalirao imao bi dupli prometheus, zato je condition
 dependencies:
   - name: kube-prometheus-stack
     version: "85.3.3"

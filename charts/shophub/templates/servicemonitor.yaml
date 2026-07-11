@@ -1,8 +1,7 @@
 {{- if .Values.serviceMonitor.enabled -}}
 {{- /*
-Uses the prometheus-stack ServiceMonitor CRD (monitoring.coreos.com) to register
-the backend's /metrics for scraping. The `release: kube-prometheus-stack` label
-is what the shared stack's Prometheus selects on.
+Uzima metrics, prometheus scrapuje metrike sa ovog service-a
+Bez ovoga prometheus nebi znao da shophub postoji
 */ -}}
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
