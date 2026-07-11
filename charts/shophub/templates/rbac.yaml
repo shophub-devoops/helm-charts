@@ -1,7 +1,7 @@
 {{- /*
-ShopHub backend manages each user's Shop CRs in that user's own tenant
-namespace, which it creates at registration — so it needs cluster-wide access
-to namespaces and to the Shop CRD (uses the Shop operator's CRD, spec 3.3).
+Govori sta shophub backend sme da radi u klasteru, cluster role i cluster role binding.
+Koristimo cluster role a ne obican role jer shophub backen pravi nov namespace za svakog
+usera pri registraciji to je multitenancy
 */ -}}
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRole
@@ -19,17 +19,12 @@ rules:
   - apiGroups: ["apps.shophub.local"]
     resources: ["shops/status"]
     verbs: ["get"]
-  # Wallet CRs back the "generate a wallet for me" flow; ShopHub reads
-  # status.address once the operator publishes it.
   - apiGroups: ["payments.shophub.local"]
     resources: ["wallets"]
     verbs: ["get", "list", "create", "delete"]
-  # DiscordChannel CRs back the per-shop notification channel opt-in.
   - apiGroups: ["notify.shophub.local"]
     resources: ["discordchannels"]
     verbs: ["get", "list", "create", "delete"]
-  # Read tenant-namespace Secrets: the operator-generated <shop>-admin password
-  # shown to the shop owner in the dashboard.
   - apiGroups: [""]
     resources: ["secrets"]
     verbs: ["get"]

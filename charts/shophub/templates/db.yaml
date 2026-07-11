@@ -1,7 +1,6 @@
 {{- /*
-CloudNativePG cluster for the ShopHub users table. CNPG publishes a
-"<name>-app" Secret with a `uri` connection string the backend reads as
-DATABASE_URL. The backend creates the users schema on startup.
+CNPG za shophub backend bazu, ovo je tudji operator, on odradi sve za nas
+ovaj operator sam generise secret sa kljucem i koristi ga
 */ -}}
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster

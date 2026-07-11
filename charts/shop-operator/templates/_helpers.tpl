@@ -1,12 +1,14 @@
 {{/*
-Expand the name of the chart.
+Ime charta, koristi nameOverride pa ako je prayna uyme ga iy chart.zaml, 
+takodje skrati na 63 jer kubernete imena ne smeju biti pre 63 karaktera,
+takodje ako skracivanje ostavi crticu na kraju mora da je sklonis
 */}}
 {{- define "shop-operator.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
 {{/*
-Fully qualified app name. Truncated at 63 chars (DNS label limit).
+Puno ime resursa, izbegava dupliranje imena ako je isto, da ne bude dva puta shop-operator
 */}}
 {{- define "shop-operator.fullname" -}}
 {{- if .Values.fullnameOverride -}}
@@ -22,7 +24,7 @@ Fully qualified app name. Truncated at 63 chars (DNS label limit).
 {{- end -}}
 
 {{/*
-Common labels.
+Standardne labele
 */}}
 {{- define "shop-operator.labels" -}}
 helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
@@ -34,8 +36,8 @@ app.kubernetes.io/component: operator
 {{- end -}}
 
 {{/*
-Selector labels (subset that goes into Deployment.spec.selector.matchLabels).
-Stable across upgrades — don't add helm.sh/chart or version here.
+Selektor labele se odvajaju, kad se jednom postave ne moze da se menja, on je immutable,
+selektor zato sadrzi samo stabilan podskup, name + instance
 */}}
 {{- define "shop-operator.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "shop-operator.name" . }}
@@ -43,7 +45,7 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
 {{/*
-Name of the ServiceAccount to use.
+Bira ime service accounta, ako chart pravi svoj SA koristi generisano ime a ne defaultno
 */}}
 {{- define "shop-operator.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create -}}

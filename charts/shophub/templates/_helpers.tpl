@@ -1,9 +1,9 @@
-{{/* Expand the chart name. */}}
+{{/* Ime charta, ista fora ko pre max 63 chara i brisemo - sa kraj */}}
 {{- define "shophub.name" -}}
 {{- default .Chart.Name .Values.nameOverride | trunc 63 | trimSuffix "-" -}}
 {{- end -}}
 
-{{/* Fully qualified app name (truncated to the 63-char DNS label limit). */}}
+{{/* Ako je override zadat koristi njega, ako release ime sadrzi shophub nemoj ga duplirati, inace spoji */}}
 {{- define "shophub.fullname" -}}
 {{- if .Values.fullnameOverride -}}
 {{- .Values.fullnameOverride | trunc 63 | trimSuffix "-" -}}
@@ -17,7 +17,7 @@
 {{- end -}}
 {{- end -}}
 
-{{/* Common labels. */}}
+{{/* Obicne labele. */}}
 {{- define "shophub.labels" -}}
 helm.sh/chart: {{ .Chart.Name }}-{{ .Chart.Version | replace "+" "_" }}
 app.kubernetes.io/name: {{ include "shophub.name" . }}
@@ -27,13 +27,13 @@ app.kubernetes.io/managed-by: {{ .Release.Service }}
 app.kubernetes.io/component: backend
 {{- end -}}
 
-{{/* Selector labels (stable across upgrades). */}}
+{{/* Ove selektor labele se ne mogu menjati nakon kreiranja */}}
 {{- define "shophub.selectorLabels" -}}
 app.kubernetes.io/name: {{ include "shophub.name" . }}
 app.kubernetes.io/instance: {{ .Release.Name }}
 {{- end -}}
 
-{{/* ServiceAccount name. */}}
+{{/* ServiceAccount ime */}}
 {{- define "shophub.serviceAccountName" -}}
 {{- if .Values.serviceAccount.create -}}
 {{- default (include "shophub.fullname" .) .Values.serviceAccount.name -}}

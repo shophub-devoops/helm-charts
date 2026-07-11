@@ -1,20 +1,11 @@
 {{- /*
-PrometheusRule shipped with the operator. Prometheus auto-discovers it
-(kube-state sets ruleSelectorNilUsesHelmValues=false). Shop alerts group by
-namespace + service so each firing alert carries a `namespace` label — that's
-what the per-Shop AlertmanagerConfig (OnNamespace strategy) routes on.
-
-Prometheus templating uses {{ $labels.x }} which collides with Helm's
-delimiters, so those expressions are wrapped in {{`...`}} to emit literally.
+Definisemo pravila alarma koja prometheus stalno racuna
 */ -}}
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
 metadata:
   name: {{ include "shop-operator.fullname" . }}-alerts
   labels:
-    # kube-prometheus-stack's Prometheus selects rules by this label
-    # (ruleSelector matchLabels release=kube-prometheus-stack). The operator's
-    # ServiceMonitor sets the same label for the same reason.
     release: kube-prometheus-stack
     {{- include "shop-operator.labels" . | nindent 4 }}
 spec:
@@ -45,17 +36,6 @@ spec:
             summary: {{`"High p95 latency on Shop {{ $labels.service }}"`}}
             description: {{`"p95 request latency is {{ $value }}s for {{ $labels.namespace }}/{{ $labels.service }}."`}}
         - alert: ShopDown
-          # Fires when a shop that recently had a live scrape target has NO live
-          # target now: covers failing scrapes (up == 0) and target disappearance
-          # (scaled to 0 / deleted — `up` goes stale immediately, but
-          # max_over_time still sees it within the 5m window).
-          #
-          # Aggregated per (namespace, service), NOT per target: a rolling
-          # restart always keeps at least one pod up, so pod-level churn (env
-          # change, image bump) no longer fires — only "every pod of this shop
-          # is gone" does. One alert per shop instead of FIRING:N per pod, and
-          # the kept labels are exactly what the per-shop AlertmanagerConfig
-          # routes on. Self-resolves 5m after the last target disappears.
           expr: |
             max by (namespace, service) (max_over_time(up{namespace=~"tenant-.*"}[5m])) == 1
             unless
@@ -67,10 +47,6 @@ spec:
             summary: {{`"Shop {{ $labels.service }} is down"`}}
             description: {{`"{{ $labels.namespace }}/{{ $labels.service }} is not serving metrics scrapes (pods down or scaled to zero)."`}}
     - name: cluster.rules
-      # Cluster rules aggregate away (or never had) a namespace label, so each
-      # rule pins a static `namespace` matching clusterAlerts.namespace — that's
-      # what routes them (OnNamespace strategy) to the maintainers
-      # AlertmanagerConfig in cluster-alerts.yaml.
       rules:
         - alert: NodeHighMemory
           expr: |
