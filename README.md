@@ -1,58 +1,57 @@
 # helm-charts
 
-Helm charts authored for the **ShopHub** platform. This is the IaC repository
-required by spec section 5.3 — every chart we write lives here (third-party
-charts such as CNPG, kube-prometheus-stack, Loki and Tempo are *not* vendored
-here; they are referenced from the [`kube-state`](https://github.com/shophub-devoops/kube-state)
-repository).
+Helm chart-ovi napisani za **ShopHub** platformu. Ovo je IaC repo iz
+specifikacije 5.3 — ovde žive svi chart-ovi koje sam ja napisao. Tuđi chart-ovi
+(CNPG, kube-prometheus-stack, Loki, Tempo) se **ne** kopiraju ovde, nego se
+referenciraju iz [`kube-state`](https://github.com/shophub-devoops/kube-state)
+repoa.
 
-## Structure
+## Struktura
 
 ```
 helm-charts
-├── README.md
 └── charts/
-    ├── shop/            # thin chart that renders a single Shop custom resource
-    ├── shop-operator/   # the operator Deployment + RBAC + the 3 CRDs
-    └── shophub/         # the ShopHub backend + DB + RBAC + JWT + ServiceMonitor
+    ├── shop/            # tanak chart koji renderuje jedan Shop CR
+    ├── shop-operator/   # operator Deployment + RBAC + 3 CRD-a
+    └── shophub/         # ShopHub backend + baza + RBAC + JWT + ServiceMonitor
 ```
 
-## Charts
+## Chart-ovi
 
-| Chart | What it installs | Notes |
-|-------|------------------|-------|
-| **shop-operator** | Operator Deployment, ClusterRole/Binding, Service, ServiceAccount, the three CRDs (`Shop`, `DiscordChannel`, `Wallet`), and a `PrometheusRule` with Shop + cluster alerts | Image is published separately as `shop-operator-controller` to avoid an OCI name collision with this chart |
-| **shophub** | ShopHub backend Deployment, cluster-wide RBAC (manage `Shop` CRs across tenant namespaces), CNPG `users` database, JWT signing Secret, Service and ServiceMonitor | Depends on the operator's CRDs and the prometheus-operator CRDs (ServiceMonitor) being present in the cluster |
-| **shop** | A single `Shop` CR plus an optional Discord webhook Secret | Used for quick manual provisioning / testing without going through the ShopHub UI |
+| Chart | Šta instalira | Napomena |
+|-------|---------------|----------|
+| **shop-operator** | Operator Deployment, ClusterRole/Binding, Service, ServiceAccount, tri CRD-a (`Shop`, `DiscordChannel`, `Wallet`), i `PrometheusRule` sa alarmima | Slika se objavljuje zasebno kao `shop-operator-controller` da ne bi bilo OCI kolizije imena sa chart-om |
+| **shophub** | ShopHub backend Deployment, RBAC preko namespace-a (upravlja `Shop` CR-ovima), CNPG bazu, JWT Secret, Service i ServiceMonitor | Zavisi od CRD-ova operatora i prometheus-operator CRD-ova (ServiceMonitor) u klasteru |
+| **shop** | Jedan `Shop` CR + opcioni Discord webhook Secret | Za brzo ručno pravljenje / testiranje bez ShopHub UI-ja |
 
-## Publishing (OCI)
+## Objavljivanje (OCI)
 
-Charts are packaged and pushed to DockerHub as OCI artifacts by the
-`helm-publish` CI workflow:
+`helm-publish` CI workflow pakuje i gura chart-ove na DockerHub kao OCI
+artefakte:
 
 ```
 oci://registry-1.docker.io/urospetraskovic/shop-operator
 oci://registry-1.docker.io/urospetraskovic/shophub
 ```
 
-The published version is taken from each chart's `Chart.yaml` `version` field
-(not the git tag). `kube-state` pins the exact versions it deploys.
+Verzija se uzima iz `Chart.yaml` polja `version` (ne iz git taga). `kube-state`
+pinuje tačne verzije koje deploy-uje.
 
-## Local development
+## Lokalni razvoj
 
 ```bash
-# lint every chart (same as the helm-lint CI workflow)
+# lint svih chart-ova (isto kao helm-lint CI)
 helm lint charts/shop charts/shop-operator charts/shophub
 
-# render a chart to inspect the generated manifests
+# renderuj chart da vidiš generisane manifeste
 helm template charts/shop-operator
 
-# install the operator into a local cluster
+# instaliraj operator u lokalni klaster
 helm install shop-operator charts/shop-operator -n shop-operator-system --create-namespace
 ```
 
 ## CI
 
-- **helm-lint** — runs `helm lint` on every chart on each PR.
-- **helm-publish** — packages and pushes charts to the OCI registry on `main` / tags.
-- **commit-lint** — enforces Conventional Commits on PR titles/commits.
+- **helm-lint** — `helm lint` na svakom chart-u, na svakom PR-u.
+- **helm-publish** — pakuje i gura chart-ove na OCI registry na `main` / tagovima.
+- **commit-lint** — Conventional Commits.
